@@ -1,0 +1,38 @@
+# Dependências
+node_modules/
+mobile/vendor/
+
+# Ambiente e segredos
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Builds e artefatos
+frontend/dist/
+frontend-dist/
+api/uploads/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/ios/Pods/
+mobile/ios/build/
+*.tsbuildinfo
+
+# Backups locais
+worldtourtravel_mobile_bk/
+mobile/*.png
+
+# Sistema / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Prisma / cache
+api/node_modules/.prisma/
+
+# Credenciais locais de deploy
+*credentials*.txt

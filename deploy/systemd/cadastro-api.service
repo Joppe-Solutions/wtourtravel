@@ -1,0 +1,18 @@
+[Unit]
+Description=Cadastro Sistema API (WTT)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/cadastro-sistema/api
+EnvironmentFile=/opt/cadastro-sistema/api/.env
+ExecStart=/usr/bin/node /opt/cadastro-sistema/api/src/server.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

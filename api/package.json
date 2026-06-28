@@ -1,0 +1,25 @@
+{
+  "name": "cadastro-api",
+  "version": "1.0.0",
+  "description": "API do sistema de cadastro (Passageiros, Fornecedores, Guias, Motoristas, Veículos, Passeios, Itinerários, Cargos, Funcionários, Usuários)",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "prisma:generate": "prisma generate",
+    "seed:checklists": "node seed-checklists.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.18.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.2.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4",
+    "prisma": "^5.18.0"
+  }
+}

@@ -1,0 +1,1 @@
+export const EVIDENCE_PHOTOS_REQUIRED = 2;

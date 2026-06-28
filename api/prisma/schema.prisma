@@ -1,0 +1,1110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Passageiro {
+  id                        Int       @id @default(autoincrement())
+  nome                       String
+  email                      String?   @unique
+  telefone                   String?
+  cpf                        String    @unique
+  rg                         String?
+  genero                     String?
+  nacionalidade              String?   @default("Brasileira")
+  idioma                     String?
+  dataNascimento             DateTime? @map("data_nascimento")
+  endereco                   String?
+  cep                        String?
+  cidade                     String?
+  estado                     String?
+  contatoEmergenciaNome      String?   @map("contato_emergencia_nome")
+  contatoEmergenciaTelefone  String?   @map("contato_emergencia_telefone")
+  observacoes                String?
+  origem                     String?   @default("Cadastro Direto") @db.VarChar(50)
+  status                     String?   @default("Ativo")           @db.VarChar(20)
+  statusVip                  String?   @default("Padrao")          @map("status_vip") @db.VarChar(20)
+  criadoEm                   DateTime  @default(now()) @map("criado_em")
+  reservas                   Reserva[]
+  reservasOperacionais       ReservaOperacional[]
+  passeiosCompartilhados     PasseioCompartilhado[]
+  itinerarios                Itinerario[]
+  transfers                  Transfer[]
+  passeiosPersonalizados     PasseioPersonalizado[]
+
+  @@map("passageiros")
+}
+
+model Fornecedor {
+  id                Int        @id @default(autoincrement())
+  razaoSocial       String     @map("razao_social")
+  nomeFantasia      String?    @map("nome_fantasia")
+  cpfCnpj           String     @unique @map("cpf_cnpj")
+  tipoPessoa        String?    @default("Jurídica") @map("tipo_pessoa")
+  tipo              String?
+  inscricaoEstadual String?    @map("inscricao_estadual")
+  email             String?
+  telefone          String?
+  contatoNome       String?    @map("contato_nome")
+  contatoTelefone   String?    @map("contato_telefone")
+  endereco          String?
+  cep               String?
+  cidade            String?
+  estado            String?
+  site              String?
+  observacoes       String?
+  // Dados bancários
+  bancoCodigo       String?    @map("banco_codigo")
+  bancoNome         String?    @map("banco_nome")
+  agencia           String?
+  agenciaDigito     String?    @map("agencia_digito")
+  conta             String?
+  contaDigito       String?    @map("conta_digito")
+  tipoConta         String?    @map("tipo_conta")
+  pixChave          String?    @map("pix_chave")
+  pixTipo           String?    @map("pix_tipo")
+  favorecidoNome    String?    @map("favorecido_nome")
+  favorecidoCpfCnpj String?    @map("favorecido_cpf_cnpj")
+  criadoEm          DateTime   @default(now()) @map("criado_em")
+  passeios          Passeio[]
+
+  @@map("fornecedores")
+}
+
+model Guia {
+  id              Int                @id @default(autoincrement())
+  nome            String
+  email           String?            @unique
+  telefone        String?
+  telefone2       String? 
+  cpf             String?
+  experiencia     String?
+  idiomas         String?
+  especialidade   String?
+  diferencial     String?
+  disponibilidade String?
+  cidadeAtuacao   String?            @map("cidade_atuacao")
+  origem          String?
+  avaliacao       Decimal?           @db.Decimal(2, 1)
+  bio             String?
+  ativo           Boolean            @default(true)
+  // Dados bancários
+  bancoCodigo     String?            @map("banco_codigo")
+  bancoNome       String?            @map("banco_nome")
+  agencia         String?
+  agenciaDigito   String?            @map("agencia_digito")
+  conta           String?
+  contaDigito     String?            @map("conta_digito")
+  tipoConta       String?            @map("tipo_conta")
+  pixChave        String?            @map("pix_chave")
+  pixTipo         String?            @map("pix_tipo")
+  favorecidoNome  String?            @map("favorecido_nome")
+  favorecidoCpfCnpj String?          @map("favorecido_cpf_cnpj")
+  criadoEm        DateTime           @default(now()) @map("criado_em")
+  valoresHorario  GuiaValorHorario[]
+  itinerarios     Itinerario[]
+  reservasOperacionais ReservaOperacional[]
+  passeiosPersonalizados PasseioPersonalizado[]
+
+  @@map("guias")
+}
+
+model GuiaValorHorario {
+  id          Int          @id @default(autoincrement())
+  guiaId      Int          @map("guia_id")
+  guia        Guia         @relation(fields: [guiaId], references: [id], onDelete: Cascade)
+  horas       Decimal      @db.Decimal(5, 1)
+  valor       Decimal      @db.Decimal(10, 2)
+  criadoEm    DateTime     @default(now()) @map("criado_em")
+  itinerarios Itinerario[]
+  reservasOperacionais ReservaOperacional[]
+  passeiosPersonalizados PasseioPersonalizado[]
+
+  @@map("guia_valores_horario")
+}
+
+model Motorista {
+  id              Int       @id @default(autoincrement())
+  nome            String
+  cnh             String    @unique
+  categoriaCnh    String?   @map("categoria_cnh")
+  cnhValidade     DateTime? @map("cnh_validade")
+  cpf             String?
+  dataNascimento  DateTime? @map("data_nascimento")
+  telefone        String?
+  email           String?
+  endereco        String?
+  anosExperiencia Int?      @map("anos_experiencia")
+  veiculoProprio  Boolean?  @default(false) @map("veiculo_proprio")
+  tipoMotorista   String?   @map("tipo_motorista")
+  statusCadastro  String?   @default("Em Análise") @map("status_cadastro")
+  observacoes     String?
+  codigoAcesso    String?   @unique @map("codigo_acesso") @db.VarChar(30)
+  senhaHash       String?   @map("senha_hash")
+  appAtivo        Boolean   @default(false) @map("app_ativo")
+  // Dados bancários
+  bancoCodigo          String?  @map("banco_codigo")
+  bancoNome            String?  @map("banco_nome")
+  agencia              String?
+  agenciaDigito        String?  @map("agencia_digito")
+  conta                String?
+  contaDigito          String?  @map("conta_digito")
+  tipoConta            String?  @map("tipo_conta")
+  pixChave             String?  @map("pix_chave")
+  pixTipo              String?  @map("pix_tipo")
+  favorecidoNome       String?  @map("favorecido_nome")
+  favorecidoCpfCnpj    String?  @map("favorecido_cpf_cnpj")
+  criadoEm        DateTime  @default(now()) @map("criado_em")
+  reservasOperacionais ReservaOperacional[]
+  vehicleChecklists    VehicleChecklist[]
+  transfers            Transfer[]
+  disponibilidades     MotoristaDisponibilidade[]
+  localizacao          MotoristaLocalizacao?
+
+  @@map("motoristas")
+}
+
+model MotoristaLocalizacao {
+  motoristaId  Int       @id @map("motorista_id")
+  motorista    Motorista @relation(fields: [motoristaId], references: [id], onDelete: Cascade)
+  reservaId    Int?      @map("reserva_id")
+  lat          Float
+  lon          Float
+  accuracy     Float?
+  heading      Float?
+  speed        Float?
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([atualizadoEm])
+  @@map("motorista_localizacoes")
+}
+
+model MotoristaDisponibilidade {
+  id           Int       @id @default(autoincrement())
+  motoristaId  Int       @map("motorista_id")
+  motorista    Motorista @relation(fields: [motoristaId], references: [id], onDelete: Cascade)
+  data         DateTime  @db.Date
+  turno        String    @db.VarChar(10)
+  observacao   String?
+  criadoEm     DateTime  @default(now()) @map("criado_em")
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em")
+
+  @@unique([motoristaId, data], map: "motorista_disponibilidades_motorista_id_data_key")
+  @@index([data])
+  @@index([motoristaId, data])
+  @@map("motorista_disponibilidades")
+}
+
+model Veiculo {
+  id                     Int                 @id @default(autoincrement())
+  placa                  String              @unique
+  modelo                 String
+  marca                  String?
+  ano                    Int?
+  cor                    String?
+  categoriaVeiculoId     Int?                @map("categoria_veiculo_id")
+  categoriaVeiculo       CategoriaVeiculo?   @relation(fields: [categoriaVeiculoId], references: [id])
+  combustivel            String?
+  consumoMedio           Decimal?            @db.Decimal(5, 2) @map("consumo_medio")
+  capacidade             Int?
+  climatizado            Boolean?            @default(true)
+  quilometragem          Int?
+  tipoPropriedade        String?             @default("Próprio") @map("tipo_propriedade")
+  seguro                 String?
+  possuiGnv              Boolean?            @default(false) @map("possui_gnv")
+  tamanhoCilindroGnv     Decimal?            @db.Decimal(5, 1) @map("tamanho_cilindro_gnv")
+  dataUltimaInspecaoGnv  DateTime?           @map("data_ultima_inspecao_gnv")
+  dataProximaInspecaoGnv DateTime?           @map("data_proxima_inspecao_gnv")
+  possuiFinanciamento    Boolean?            @default(false) @map("possui_financiamento")
+  totalParcelas          Int?                @map("total_parcelas")
+  valorParcela           Decimal?            @db.Decimal(10, 2) @map("valor_parcela")
+  capacidadePortaMalas   Int?                @map("capacidade_porta_malas")
+  chassi                 String?
+  criadoEm               DateTime            @default(now()) @map("criado_em")
+  manutencoes            ManutencaoVeiculo[]
+  reservas               Reserva[]
+  reservasOperacionais   ReservaOperacional[]
+  custosVeiculos         CustoVeiculo[]
+  vehicleChecklists      VehicleChecklist[]
+
+  @@map("veiculos")
+}
+
+model Passeio {
+  id                        Int                 @id @default(autoincrement())
+  nome                      String
+  descricao                 String?
+  endereco                  String
+  bairro                    String
+  cidade                    String
+  estado                    String?
+  cep                       String?
+  categoria                 String?
+  duracao                   Decimal?            @db.Decimal(5, 1)
+  nivelDificuldade          String?             @map("nivel_dificuldade")
+  capacidadeMaxima          Int?                @map("capacidade_maxima")
+  incluiTransporte          Boolean?            @default(false) @map("inclui_transporte")
+  incluiGuia                Boolean?            @default(false) @map("inclui_guia")
+  // 'compartilhado' | 'privativo'
+  tipo                      String              @default("compartilhado")
+  // NET Brasileiros
+  valorAdulto               Decimal             @db.Decimal(10, 2) @map("valor_adulto")
+  valorCrianca              Decimal?            @db.Decimal(10, 2) @map("valor_crianca")
+  valorIdoso                Decimal?            @db.Decimal(10, 2) @map("valor_idoso")
+  // NET Estrangeiros (somente para privativos)
+  valorAdultoEstrangeiro    Decimal?            @db.Decimal(10, 2) @map("valor_adulto_estrangeiro")
+  valorCriancaEstrangeira   Decimal?            @db.Decimal(10, 2) @map("valor_crianca_estrangeira")
+  valorIdosoEstrangeiro     Decimal?            @db.Decimal(10, 2) @map("valor_idoso_estrangeiro")
+  fornecedorId              Int?                @map("fornecedor_id")
+  fornecedor                Fornecedor?         @relation(fields: [fornecedorId], references: [id])
+  observacoes               String?
+  criadoEm                  DateTime            @default(now()) @map("criado_em")
+  itinerarios               ItinerarioPasseio[]
+  reservaAtracoes           ReservaAtracao[]
+  passeiosCompartilhados    PasseioCompartilhado[]
+  reservasOperacionaisAtracao ReservaOperacional[] @relation("ReservaOperacionalAtracao")
+  reservaPasseioItens       ReservaPasseioItem[]
+  passeioItinerarioItens    PasseioItinerarioItem[]
+
+  @@map("passeios")
+}
+
+
+model Itinerario {
+  id                  Int                  @id @default(autoincrement())
+  nome                String?
+  descricao           String?
+  dataHora            DateTime             @map("data_hora")
+  status              String?              @default("Planejado")
+  observacoes         String?
+  passageiroId        Int?                 @map("passageiro_id")
+  passageiro          Passageiro?          @relation(fields: [passageiroId], references: [id])
+  categoriaVeiculoId  Int?                 @map("categoria_veiculo_id")
+  categoriaVeiculo    CategoriaVeiculo?    @relation(fields: [categoriaVeiculoId], references: [id])
+  guiaId              Int?                 @map("guia_id")
+  guia                Guia?                @relation(fields: [guiaId], references: [id])
+  guiaValorHorarioId  Int?                 @map("guia_valor_horario_id")
+  guiaValorHorario    GuiaValorHorario?    @relation(fields: [guiaValorHorarioId], references: [id])
+  tarifaId            Int?                 @map("tarifa_id")
+  tarifa              Tarifa?              @relation(fields: [tarifaId], references: [id])
+  quantidadeAdultos   Int?                 @default(0) @map("quantidade_adultos")
+  quantidadeCriancas  Int?                 @default(0) @map("quantidade_criancas")
+  quantidadeIdosos    Int?                 @default(0) @map("quantidade_idosos")
+  // item 7 — operador
+  operadorId          Int?                 @map("operador_id")
+  operador            Funcionario?         @relation("ItinerarioOperador", fields: [operadorId], references: [id])
+  // item 2 — pagamento
+  formaPagamento      String?              @map("forma_pagamento")
+  modalidadePagamento String?              @map("modalidade_pagamento")
+  dataPagamento       DateTime?            @map("data_pagamento")
+  numeroParcelas      Int?                 @map("numero_parcelas")
+  valorParcela        Decimal?             @db.Decimal(10, 2) @map("valor_parcela")
+  comprovantePagamento String?             @map("comprovante_pagamento")
+  // item 9 — aprovação
+  statusAprovacao     String?              @default("Pendente") @map("status_aprovacao")
+  motivoNegacao       String?              @map("motivo_negacao")
+  criadoEm            DateTime             @default(now()) @map("criado_em")
+  passeios            ItinerarioPasseio[]
+  restaurantes        RoteiroRestaurante[]
+  reservas            Reserva[]
+
+  @@map("itinerarios")
+}
+
+model ItinerarioPasseio {
+  id           Int        @id @default(autoincrement())
+  itinerarioId Int        @map("itinerario_id")
+  itinerario   Itinerario @relation(fields: [itinerarioId], references: [id], onDelete: Cascade)
+  passeioId    Int        @map("passeio_id")
+  passeio      Passeio    @relation(fields: [passeioId], references: [id], onDelete: Cascade)
+  ordem        Int
+  criadoEm     DateTime   @default(now()) @map("criado_em")
+
+  @@map("itinerario_passeios")
+  @@unique([itinerarioId, ordem])
+}
+
+model RoteiroRestaurante {
+  id            Int            @id @default(autoincrement())
+  itinerarioId  Int            @map("itinerario_id")
+  itinerario    Itinerario     @relation(fields: [itinerarioId], references: [id], onDelete: Cascade)
+  restauranteId Int            @map("restaurante_id")
+  restaurante   RestauranteBar @relation(fields: [restauranteId], references: [id], onDelete: Cascade)
+  criadoEm      DateTime       @default(now()) @map("criado_em")
+
+  @@map("roteiro_restaurantes")
+}
+
+model Cargo {
+  id           Int           @id @default(autoincrement())
+  nome         String
+  descricao    String?
+  salarioBase  Decimal?      @db.Decimal(10, 2) @map("salario_base")
+  nivel        String?
+  criadoEm     DateTime      @default(now()) @map("criado_em")
+  funcionarios Funcionario[]
+
+  @@map("cargos")
+}
+
+model Funcionario {
+  id               Int       @id @default(autoincrement())
+  nome             String
+  cpf              String    @unique
+  email            String    @unique
+  telefone         String?
+  dataNascimento   DateTime? @map("data_nascimento")
+  dataAdmissao     DateTime  @map("data_admissao")
+  cargoId          Int?      @map("cargo_id")
+  cargo            Cargo?    @relation(fields: [cargoId], references: [id])
+  salario          Decimal?  @db.Decimal(10, 2)
+  status           String?   @default("Ativo")
+  endereco         String?
+  tipoContratacao  String?   @map("tipo_contratacao")
+  salarioMensal    Decimal?  @map("salario_mensal")  @db.Decimal(10, 2)
+  valorDiaria      Decimal?  @map("valor_diaria")    @db.Decimal(10, 2)
+  ctps             String?
+  serieCTPS        String?   @map("serie_ctps")
+  pis              String?
+  criadoEm         DateTime  @default(now()) @map("criado_em")
+  usuarios         Usuario[]
+  reservasVendidas Reserva[]
+  itinerariosOperador     Itinerario[]           @relation("ItinerarioOperador")
+  passeiosCompartilhadosOperador PasseioCompartilhado[] @relation("PasseioCompartilhadoOperador")
+  reservasOperacionaisOperador ReservaOperacional[] @relation("ReservaOperacionalOperador")
+  passeiosPersonalizadosOperador PasseioPersonalizado[] @relation("PasseioPersonalizadoOperador")
+
+  @@map("funcionarios")
+}
+
+model Usuario {
+  id                Int                @id @default(autoincrement())
+  nome              String
+  login             String             @unique
+  senhaHash         String             @map("senha_hash")
+  email             String             @unique
+  funcionarioId     Int?               @map("funcionario_id")
+  funcionario       Funcionario?       @relation(fields: [funcionarioId], references: [id])
+  perfil            String?            @default("Operador")
+  ativo             Boolean?           @default(true)
+  criadoEm          DateTime           @default(now()) @map("criado_em")
+  redefinicoesSenha RedefinicaoSenha[]
+
+  @@map("usuarios")
+}
+
+model RedefinicaoSenha {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int      @map("usuario_id")
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiraEm  DateTime @map("expira_em")
+  usado     Boolean  @default(false)
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  @@map("redefinicoes_senha")
+}
+
+model Tarifa {
+  id                    Int                    @id @default(autoincrement())
+  nomeTarifa            String                 @map("nome_tarifa")
+  temporada             String?
+  valorWtt              Decimal?               @db.Decimal(10, 2) @map("valor_wtt")
+  valorVendedor         Decimal?               @db.Decimal(10, 2) @map("valor_vendedor")
+  valorGerente          Decimal?               @db.Decimal(10, 2) @map("valor_gerente")
+  tipoPasseio           String?                @map("tipo_passeio")
+  tipoTarifa            String?                @default("Passeio") @map("tipo_tarifa") @db.VarChar(20)
+  tipoServicoTransfer   String?                @map("tipo_servico_transfer") @db.VarChar(30)
+  categoriaVeiculoId    Int?                   @map("categoria_veiculo_id")
+  categoriaVeiculo      CategoriaVeiculo?      @relation("TarifaCategoriaVeiculo", fields: [categoriaVeiculoId], references: [id])
+  tarifaTipoPrecificacao String?               @map("tarifa_tipo_precificacao") @db.VarChar(20)
+  valorBaseOperacional  Decimal?               @db.Decimal(10, 2) @map("valor_base")
+  valorPorKm            Decimal?               @db.Decimal(10, 2) @map("valor_por_km")
+  valorPorHora          Decimal?               @db.Decimal(10, 2) @map("valor_por_hora")
+  valorMinimo           Decimal?               @db.Decimal(10, 2) @map("valor_minimo")
+  zona                  String?                @db.VarChar(100)
+  ativa                 Boolean?               @default(true)
+  criadoEm              DateTime               @default(now()) @map("criado_em")
+  passeiosCompartilhados PasseioCompartilhado[]
+  itinerarios           Itinerario[]
+  reservasOperacionais  ReservaOperacional[]
+  passeiosPersonalizados PasseioPersonalizado[]
+
+  @@map("tarifas")
+}
+
+model Extra {
+  id        Int                @id @default(autoincrement())
+  nome      String             @unique @db.VarChar(150)
+  descricao String?
+  valor     Decimal            @default(0) @db.Decimal(10, 2)
+  ativo     Boolean            @default(true)
+  ordem     Int                @default(0)
+  criadoEm  DateTime           @default(now()) @map("criado_em")
+  itens     ReservaExtraItem[]
+
+  @@map("extras")
+}
+
+model Parceiro {
+  id                   Int                  @id @default(autoincrement())
+  nome                 String               @db.VarChar(150)
+  tipo                 String               @default("OTA") @db.VarChar(30)
+  codigo               String?              @unique @db.VarChar(30)
+  email                String?              @db.VarChar(150)
+  telefone             String?              @db.VarChar(30)
+  observacao           String?
+  ativo                Boolean              @default(true)
+  criadoEm             DateTime             @default(now()) @map("criado_em")
+  reservasOperacionais ReservaOperacional[]
+
+  @@map("parceiros")
+}
+
+model ReservaExtraItem {
+  id                    Int                @id @default(autoincrement())
+  reservaId             Int                @map("reserva_id")
+  reserva               ReservaOperacional @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  extraId               Int                @map("extra_id")
+  extra                 Extra              @relation(fields: [extraId], references: [id])
+  quantidade            Int                @default(1)
+  valorUnitarioCentavos Int                @map("valor_unitario_centavos")
+
+  @@unique([reservaId, extraId])
+  @@map("reserva_extra_itens")
+}
+
+model ImpostoConfiguracao {
+  id            Int      @id @default(autoincrement())
+  valorImposto  Decimal? @db.Decimal(5, 2) @map("valor_imposto")
+  valorMaquina  Decimal? @db.Decimal(5, 2) @map("valor_maquina")
+  ativo         Boolean? @default(true)
+  atualizadoEm  DateTime @default(now()) @map("atualizado_em")
+
+  @@map("imposto_configuracao")
+}
+
+model ConfiguracaoEmpresa {
+  id             Int      @id @default(autoincrement())
+  nomeEmpresa    String?  @map("nome_empresa") @db.VarChar(200)
+  cnpj           String?  @db.VarChar(20)
+  email          String?  @db.VarChar(200)
+  telefone       String?  @db.VarChar(50)
+  endereco       String?
+  corPrimaria    String?  @default("#4f46e5") @map("cor_primaria") @db.VarChar(20)
+  corSecundaria  String?  @default("#312e81") @map("cor_secundaria") @db.VarChar(20)
+  tema           String?  @default("light") @db.VarChar(10)
+  logoData       String?  @map("logo_data")
+  faviconData    String?  @map("favicon_data")
+  criadoEm       DateTime @default(now()) @map("criado_em")
+  atualizadoEm   DateTime @updatedAt @map("atualizado_em")
+
+  @@map("configuracao_empresa")
+}
+
+model ManutencaoVeiculo {
+  id                         Int       @id @default(autoincrement())
+  numeroManutencao           String?   @unique @map("numero_manutencao")
+  veiculoId                  Int?      @map("veiculo_id")
+  veiculo                    Veiculo?  @relation(fields: [veiculoId], references: [id])
+  tipoManutencao             String?   @map("tipo_manutencao")
+  tiposManutencao            Json?     @map("tipos_manutencao")
+  dataManutencao             DateTime  @map("data_manutencao")
+  oficina                    String?
+  responsavelServico         String?   @map("responsavel_servico")
+  descricaoProblema          String?   @map("descricao_problema")
+  servicoExecutado           String?   @map("servico_executado")
+  observacoes                String?
+  valorPecas                 Decimal?  @db.Decimal(10, 2) @map("valor_pecas")
+  valorMaoObra               Decimal?  @db.Decimal(10, 2) @map("valor_mao_obra")
+  outrosCustos               Decimal?  @db.Decimal(10, 2) @map("outros_custos")
+  valorTotal                 Decimal?  @db.Decimal(10, 2) @map("valor_total")
+  formaPagamento             String?   @map("forma_pagamento")
+  kmUltimaManutencao         Int?      @map("km_ultima_manutencao")
+  kmAtual                    Int?      @map("km_atual")
+  proximaRevisaoKm           Int?      @map("proxima_revisao_km")
+  dataPrevistaProximaRevisao DateTime? @map("data_prevista_proxima_revisao")
+  criadoEm                   DateTime  @default(now()) @map("criado_em")
+
+  @@map("manutencoes_veiculo")
+}
+
+model RestauranteBar {
+  id                   Int                  @id @default(autoincrement())
+  nome                 String
+  tipo                 String?
+  endereco             String?
+  bairro               String?
+  cidade               String?
+  estado               String?
+  cep                  String?
+  telefone             String?
+  email                String?
+  valorAdulto          Decimal?             @db.Decimal(10, 2) @map("valor_adulto")
+  valorCrianca         Decimal?             @db.Decimal(10, 2) @map("valor_crianca")
+  valorIdoso           Decimal?             @db.Decimal(10, 2) @map("valor_idoso")
+  capacidade           Int?
+  tipoCozinha          String?              @map("tipo_cozinha")
+  horarioFuncionamento String?              @map("horario_funcionamento")
+  observacoes          String?
+  ativo                Boolean   @default(true)
+  criadoEm             DateTime             @default(now()) @map("criado_em")
+  roteiros             RoteiroRestaurante[]
+  reservaRestauranteItens ReservaRestauranteItem[]
+  passeiosPersonalizados PasseioPersonalizadoRestauranteItem[]
+
+  @@map("restaurantes_bares")
+}
+
+model Reserva {
+  id                       Int             @id @default(autoincrement())
+  roteiroId                Int             @map("roteiro_id")
+  roteiro                  Itinerario      @relation(fields: [roteiroId], references: [id], onDelete: Cascade)
+  passageiroId             Int             @map("passageiro_id")
+  passageiro               Passageiro      @relation(fields: [passageiroId], references: [id])
+  vendedorId               Int             @map("vendedor_id")
+  vendedor                 Funcionario     @relation(fields: [vendedorId], references: [id])
+  modalidade               String
+  origem                   String?
+  destino                  String?
+  veiculoId                Int?            @map("veiculo_id")
+  veiculo                  Veiculo?        @relation(fields: [veiculoId], references: [id])
+  nacionalidadePassageiro  String?         @map("nacionalidade_passageiro")
+  propriedadeVeiculo       String?         @map("propriedade_veiculo")
+  totalPassageiros         Int?            @map("total_passageiros")
+  quantidadeAdultos        Int?            @default(0) @map("quantidade_adultos")
+  quantidadeCriancas       Int?            @default(0) @map("quantidade_criancas")
+  faixaEtariaCriancasDe    Int?            @map("faixa_etaria_criancas_de")
+  faixaEtariaCriancasAte   Int?            @map("faixa_etaria_criancas_ate")
+  quantidadeIdosos         Int?            @default(0) @map("quantidade_idosos")
+  faixaEtariaIdososDe      Int?            @map("faixa_etaria_idosos_de")
+  faixaEtariaIdososAte     Int?            @map("faixa_etaria_idosos_ate")
+  formaPagamento           String?         @map("forma_pagamento")
+  criadoEm                 DateTime        @default(now()) @map("criado_em")
+  atracoes                 ReservaAtracao[]
+
+  @@map("reservas")
+}
+
+model ReservaAtracao {
+  id         Int     @id @default(autoincrement())
+  reservaId  Int     @map("reserva_id")
+  reserva    Reserva @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  atracaoId  Int     @map("atracao_id")
+  atracao    Passeio @relation(fields: [atracaoId], references: [id], onDelete: Cascade)
+
+  @@map("reserva_atracoes")
+}
+
+model PasseioCompartilhado {
+  id                     Int         @id @default(autoincrement())
+  passageiroId           Int         @map("passageiro_id")
+  passageiro             Passageiro  @relation(fields: [passageiroId], references: [id])
+  atracaoId              Int         @map("atracao_id")
+  atracao                Passeio     @relation(fields: [atracaoId], references: [id])
+  tarifaId               Int         @map("tarifa_id")
+  tarifa                 Tarifa      @relation(fields: [tarifaId], references: [id])
+  quantidadeAdultos      Int?        @default(0) @map("quantidade_adultos")
+  quantidadeCriancas     Int?        @default(0) @map("quantidade_criancas")
+  quantidadeIdosos       Int?        @default(0) @map("quantidade_idosos")
+  subtotalParcialAdulto  Decimal?    @db.Decimal(10, 2) @map("subtotal_parcial_adulto")
+  subtotalParcialCrianca Decimal?    @db.Decimal(10, 2) @map("subtotal_parcial_crianca")
+  subtotalParcialIdoso   Decimal?    @db.Decimal(10, 2) @map("subtotal_parcial_idoso")
+  subtotalFinalAdulto    Decimal?    @db.Decimal(10, 2) @map("subtotal_final_adulto")
+  subtotalFinalCrianca   Decimal?    @db.Decimal(10, 2) @map("subtotal_final_crianca")
+  subtotalFinalIdoso     Decimal?    @db.Decimal(10, 2) @map("subtotal_final_idoso")
+  totalAdultos           Decimal?    @db.Decimal(10, 2) @map("total_adultos")
+  totalCriancas          Decimal?    @db.Decimal(10, 2) @map("total_criancas")
+  totalIdosos            Decimal?    @db.Decimal(10, 2) @map("total_idosos")
+  valorTotal             Decimal?    @db.Decimal(10, 2) @map("valor_total")
+  // item 7 — operador
+  operadorId             Int?        @map("operador_id")
+  operador               Funcionario? @relation("PasseioCompartilhadoOperador", fields: [operadorId], references: [id])
+  // item 2 — pagamento
+  formaPagamento         String?     @map("forma_pagamento")
+  modalidadePagamento    String?     @map("modalidade_pagamento")
+  dataPagamento          DateTime?   @map("data_pagamento")
+  numeroParcelas         Int?        @map("numero_parcelas")
+  valorParcela           Decimal?    @db.Decimal(10, 2) @map("valor_parcela")
+  comprovantePagamento   String?     @map("comprovante_pagamento")
+  // item 9 — aprovação
+  statusAprovacao        String?     @default("Pendente") @map("status_aprovacao")
+  motivoNegacao          String?     @map("motivo_negacao")
+  criadoEm               DateTime    @default(now()) @map("criado_em")
+
+  @@map("passeios_compartilhados")
+}
+
+model CategoriaVeiculo {
+  id             Int                             @id @default(autoincrement())
+  nome           String
+  valor          Decimal?                        @db.Decimal(10, 2)
+  criadoEm       DateTime                        @default(now()) @map("criado_em")
+  valoresHorario CategoriaVeiculoValorHorario[]
+  veiculos       Veiculo[]
+  itinerarios    Itinerario[]
+  transfers      Transfer[]
+  reservasOperacionais ReservaOperacional[]
+  tarifasTransfer      Tarifa[] @relation("TarifaCategoriaVeiculo")
+  passeiosPersonalizados PasseioPersonalizado[]
+
+  @@map("categorias_veiculo")
+}
+
+model CategoriaVeiculoValorHorario {
+  id          Int              @id @default(autoincrement())
+  categoriaId Int              @map("categoria_id")
+  categoria   CategoriaVeiculo @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+  horas       Decimal          @db.Decimal(5, 1)
+  valor       Decimal          @db.Decimal(10, 2)
+  criadoEm    DateTime         @default(now()) @map("criado_em")
+
+  @@map("categoria_veiculo_valores_horario")
+}
+
+// Tabela interna: transfers expostos em /api/transfers; passeios em /api/itinerarios e /api/passeios-compartilhados.
+model ReservaOperacional {
+  id                    Int            @id @default(autoincrement())
+  codigo                String         @unique @db.VarChar(10)
+  status                String         @default("draft") @db.VarChar(20)
+  ultimoStatus          String?        @map("ultimo_status") @db.VarChar(20)
+  tipoServico           String         @default("transfer_in") @map("tipo_servico") @db.VarChar(30)
+  origemReserva         String         @default("website") @map("origem_reserva") @db.VarChar(30)
+  passageiroId          Int            @map("passageiro_id")
+  passageiro            Passageiro     @relation(fields: [passageiroId], references: [id])
+  motoristaId           Int?           @map("motorista_id")
+  motorista             Motorista?     @relation(fields: [motoristaId], references: [id])
+  veiculoId             Int?           @map("veiculo_id")
+  veiculo               Veiculo?       @relation(fields: [veiculoId], references: [id])
+  categoriaVeiculoId    Int?           @map("categoria_veiculo_id")
+  categoriaVeiculo      CategoriaVeiculo? @relation(fields: [categoriaVeiculoId], references: [id])
+  passageiros           Int            @default(1)
+  bagagens              Int            @default(0)
+  incluiVolta           Boolean        @default(false) @map("inclui_volta")
+  parceiroId            Int?           @map("parceiro_id")
+  parceiroOta           Parceiro?      @relation(fields: [parceiroId], references: [id])
+  parceiro              String?        @db.VarChar(50)
+  referenciaExterna     String?        @map("referencia_externa") @db.VarChar(100)
+  passeioVinculoTipo    String?        @map("passeio_vinculo_tipo") @db.VarChar(20)
+  passeioVinculoId      Int?           @map("passeio_vinculo_id")
+  tipoPrecificacao      String         @default("fixed") @map("tipo_precificacao") @db.VarChar(20)
+  valorBaseCentavos     Int?           @map("valor_base_centavos")
+  valorUnitarioCentavos Int?           @map("valor_unitario_centavos")
+  valorManual           Boolean        @default(false) @map("valor_manual")
+  valorCentavos         Int?           @map("valor_centavos")
+  valorVoltaCentavos    Int?           @map("valor_volta_centavos")
+  valorTotalCentavos    Int?           @map("valor_total_centavos")
+  horasEstimadas        Decimal?       @map("horas_estimadas") @db.Decimal(5, 1)
+  kmEstimados           Decimal?       @map("km_estimados") @db.Decimal(8, 1)
+  kmVoltaEstimados      Decimal?       @map("km_volta_estimados") @db.Decimal(8, 1)
+  moeda                 String         @default("brl") @db.VarChar(10)
+  tipoPagamento         String         @default("pix") @map("tipo_pagamento") @db.VarChar(20)
+  observacao            String?
+  pedidosEspeciais      String?        @map("pedidos_especiais")
+  dataHora              DateTime?      @map("data_hora")
+  descricao             String?
+  statusPasseio         String?        @default("Planejado") @map("status_passeio") @db.VarChar(30)
+  observacoesPasseio    String?        @map("observacoes_passeio")
+  operadorId            Int?           @map("operador_id")
+  operador              Funcionario?   @relation("ReservaOperacionalOperador", fields: [operadorId], references: [id])
+  tarifaId              Int?           @map("tarifa_id")
+  tarifa                Tarifa?        @relation(fields: [tarifaId], references: [id])
+  guiaId                Int?           @map("guia_id")
+  guia                  Guia?          @relation(fields: [guiaId], references: [id])
+  guiaValorHorarioId    Int?           @map("guia_valor_horario_id")
+  guiaValorHorario      GuiaValorHorario? @relation(fields: [guiaValorHorarioId], references: [id])
+  atracaoId             Int?           @map("atracao_id")
+  atracao               Passeio?       @relation("ReservaOperacionalAtracao", fields: [atracaoId], references: [id])
+  quantidadeAdultos     Int?           @default(0) @map("quantidade_adultos")
+  quantidadeCriancas    Int?           @default(0) @map("quantidade_criancas")
+  quantidadeIdosos      Int?           @default(0) @map("quantidade_idosos")
+  formaPagamento        String?        @map("forma_pagamento")
+  modalidadePagamento   String?        @map("modalidade_pagamento")
+  dataPagamento         DateTime?      @map("data_pagamento")
+  numeroParcelas        Int?           @map("numero_parcelas")
+  valorParcela          Decimal?       @db.Decimal(10, 2) @map("valor_parcela")
+  comprovantePagamento  String?        @map("comprovante_pagamento")
+  statusAprovacao       String?        @default("Pendente") @map("status_aprovacao") @db.VarChar(20)
+  motivoNegacao         String?        @map("motivo_negacao")
+  motivoNoShow          String?        @map("motivo_no_show")
+  // Passeio privativo — embarque e desembarque
+  guiaHorarioApresentacao DateTime?    @map("guia_horario_apresentacao") @db.Time
+  localEmbarque         String?        @map("local_embarque")            @db.VarChar(100)
+  localDesembarque      String?        @map("local_desembarque")         @db.VarChar(100)
+  observacoesEmbarque   String?        @map("observacoes_embarque")
+  subtotalParcialAdulto  Decimal?      @db.Decimal(10, 2) @map("subtotal_parcial_adulto")
+  subtotalParcialCrianca Decimal?       @db.Decimal(10, 2) @map("subtotal_parcial_crianca")
+  subtotalParcialIdoso   Decimal?       @db.Decimal(10, 2) @map("subtotal_parcial_idoso")
+  subtotalFinalAdulto    Decimal?       @db.Decimal(10, 2) @map("subtotal_final_adulto")
+  subtotalFinalCrianca   Decimal?       @db.Decimal(10, 2) @map("subtotal_final_crianca")
+  subtotalFinalIdoso     Decimal?       @db.Decimal(10, 2) @map("subtotal_final_idoso")
+  totalAdultos           Decimal?       @db.Decimal(10, 2) @map("total_adultos")
+  totalCriancas          Decimal?       @db.Decimal(10, 2) @map("total_criancas")
+  totalIdosos            Decimal?       @db.Decimal(10, 2) @map("total_idosos")
+  legacyItinerarioId     Int?           @unique @map("legacy_itinerario_id")
+  legacyCompartilhadoId  Int?           @unique @map("legacy_compartilhado_id")
+  checkpointState        Json?          @map("checkpoint_state")
+  criadoEm              DateTime       @default(now()) @map("criado_em")
+  atualizadoEm          DateTime       @updatedAt @map("atualizado_em")
+  rotas                 ReservaRota[]
+  passeioItens          ReservaPasseioItem[]
+  restauranteItens      ReservaRestauranteItem[]
+  extraItens            ReservaExtraItem[]
+  vehicleChecklists     VehicleChecklist[]
+  checkpoints           ReservaCheckpoint[]
+  itinerarioItens       ReservaItinerarioItem[]
+
+  @@map("reservas_operacionais")
+}
+
+model ReservaPasseioItem {
+  id         Int                @id @default(autoincrement())
+  reservaId  Int                @map("reserva_id")
+  reserva    ReservaOperacional @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  passeioId  Int                @map("passeio_id")
+  passeio    Passeio            @relation(fields: [passeioId], references: [id], onDelete: Cascade)
+  ordem      Int
+  criadoEm   DateTime           @default(now()) @map("criado_em")
+
+  @@unique([reservaId, ordem])
+  @@map("reserva_passeio_itens")
+}
+
+model ReservaRestauranteItem {
+  id            Int                @id @default(autoincrement())
+  reservaId     Int                @map("reserva_id")
+  reserva       ReservaOperacional @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  restauranteId Int                @map("restaurante_id")
+  restaurante   RestauranteBar     @relation(fields: [restauranteId], references: [id], onDelete: Cascade)
+  criadoEm      DateTime           @default(now()) @map("criado_em")
+
+  @@unique([reservaId, restauranteId])
+  @@map("reserva_restaurante_itens")
+}
+
+model ReservaRota {
+  id                Int                @id @default(autoincrement())
+  reservaId         Int                @map("reserva_id")
+  reserva           ReservaOperacional @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  tipoRota          String             @map("tipo_rota") @db.VarChar(20)
+  grupoRota         String             @map("grupo_rota") @db.VarChar(20)
+  ordem             Int                @default(0)
+  cep               String?            @db.VarChar(10)
+  endereco          String
+  numero            String?            @db.VarChar(20)
+  complemento       String?
+  cidade            String?
+  estado            String?            @db.VarChar(2)
+  pais              String?            @default("BR") @db.VarChar(5)
+  lat               Decimal?           @db.Decimal(10, 7)
+  lon               Decimal?           @db.Decimal(10, 7)
+  horarioEmbarque   DateTime?          @map("horario_embarque")
+  horarioVolta      DateTime?          @map("horario_volta")
+  horarioVoo        DateTime?          @map("horario_voo")
+  numeroVoo         String?            @map("numero_voo") @db.VarChar(30)
+  companhiaAerea    String?            @map("companhia_aerea") @db.VarChar(50)
+  criadoEm          DateTime           @default(now()) @map("criado_em")
+
+  @@map("reserva_rotas")
+}
+
+model ChecklistTemplate {
+  id          Int                     @id @default(autoincrement())
+  nome        String                  @map("nome")
+  codigo      String                  @unique @map("codigo") @db.VarChar(50)
+  descricao   String?                 @map("descricao")
+  categoria   String                  @default("maintenance") @db.VarChar(20)
+  timing      String                  @default("standalone") @db.VarChar(30)
+  bookingLink String                  @default("none") @map("booking_link") @db.VarChar(20)
+  obrigatorio Boolean                 @default(false) @map("obrigatorio")
+  frequenciaDias Int?                 @map("frequencia_dias")
+  ativo       Boolean                 @default(true) @map("ativo")
+  criadoEm    DateTime                @default(now()) @map("criado_em")
+  atualizadoEm DateTime               @updatedAt @map("atualizado_em")
+  itens       ChecklistTemplateItem[]
+  vehicleChecklists VehicleChecklist[]
+
+  @@map("checklist_templates")
+}
+
+model ChecklistTemplateItem {
+  id                   Int               @id @default(autoincrement())
+  templateId           Int               @map("template_id")
+  template             ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  rotulo               String            @map("rotulo")
+  tipoItem             String            @default("ok_nok") @map("tipo_item") @db.VarChar(20)
+  posicao              Int               @default(0) @map("posicao")
+  exigeFotoSeFalha     Boolean           @default(false) @map("exige_foto_se_falha")
+  criadoEm             DateTime          @default(now()) @map("criado_em")
+  atualizadoEm         DateTime          @updatedAt @map("atualizado_em")
+  respostas            VehicleChecklistResponse[]
+
+  @@map("checklist_template_itens")
+}
+
+model VehicleChecklist {
+  id                 Int                      @id @default(autoincrement())
+  veiculoId          Int                      @map("veiculo_id")
+  veiculo            Veiculo                  @relation(fields: [veiculoId], references: [id])
+  templateId         Int                      @map("template_id")
+  template           ChecklistTemplate        @relation(fields: [templateId], references: [id])
+  motoristaId        Int                      @map("motorista_id")
+  motorista          Motorista                @relation(fields: [motoristaId], references: [id])
+  reservaId          Int?                     @map("reserva_id")
+  reserva            ReservaOperacional?      @relation(fields: [reservaId], references: [id])
+  status             String                   @default("draft") @db.VarChar(20)
+  concluidoEm        DateTime?                @map("concluido_em")
+  motoristaLat       Decimal?                 @map("motorista_lat") @db.Decimal(10, 7)
+  motoristaLon       Decimal?                 @map("motorista_lon") @db.Decimal(10, 7)
+  observacoes        String?                  @map("observacoes")
+  templateSnapshot   Json?                    @map("template_snapshot")
+  criadoEm           DateTime                 @default(now()) @map("criado_em")
+  atualizadoEm       DateTime                 @updatedAt @map("atualizado_em")
+  respostas          VehicleChecklistResponse[]
+
+  @@map("vehicle_checklists")
+}
+
+model VehicleChecklistResponse {
+  id                    Int                   @id @default(autoincrement())
+  vehicleChecklistId    Int                   @map("vehicle_checklist_id")
+  vehicleChecklist      VehicleChecklist      @relation(fields: [vehicleChecklistId], references: [id], onDelete: Cascade)
+  templateItemId        Int                   @map("template_item_id")
+  templateItem          ChecklistTemplateItem @relation(fields: [templateItemId], references: [id])
+  valorOk               Boolean?              @map("valor_ok")
+  valorNumerico         Decimal?              @map("valor_numerico") @db.Decimal(12, 2)
+  valorTexto            String?               @map("valor_texto")
+  valorData             DateTime?             @map("valor_data") @db.Date
+  fotosJson             Json?                 @map("fotos_json")
+  criadoEm              DateTime              @default(now()) @map("criado_em")
+  atualizadoEm          DateTime              @updatedAt @map("atualizado_em")
+
+  @@unique([vehicleChecklistId, templateItemId])
+  @@map("vehicle_checklist_respostas")
+}
+
+// Legado (projeto antigo): schema/UI inicial sem API. Não usar — ver /api/transfers.
+model Transfer {
+  id                 Int                   @id @default(autoincrement())
+  passageiroId       Int                   @map("passageiro_id")
+  passageiro         Passageiro            @relation(fields: [passageiroId], references: [id])
+  categoriaVeiculoId Int?                  @map("categoria_veiculo_id")
+  categoriaVeiculo   CategoriaVeiculo?     @relation(fields: [categoriaVeiculoId], references: [id])
+  // Motorista responsável pela execução da corrida
+  motoristaId        Int?                  @map("motorista_id")
+  motorista          Motorista?            @relation(fields: [motoristaId], references: [id], onDelete: SetNull)
+  dataHora           DateTime              @map("data_hora")
+  localPartida       String                @map("local_partida")
+  localDestino       String                @map("local_destino")
+  // Status operacional: scheduled | in_progress | finished
+  // O status 'delayed' é calculado em runtime com base na dataHora
+  status             String                @default("scheduled")
+  paradas            TransferParada[]
+  checkpoints        TransferCheckpoint[]
+  criadoEm           DateTime              @default(now()) @map("criado_em")
+
+  @@map("transfers")
+}
+
+model TransferParada {
+  id         Int      @id @default(autoincrement())
+  transferId Int      @map("transfer_id")
+  transfer   Transfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  ordem      Int
+  endereco   String
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  @@map("transfer_paradas")
+}
+
+// Checkpoints GPS enviados pelo app mobile do motorista
+model TransferCheckpoint {
+  id         Int       @id @default(autoincrement())
+  transferId Int       @map("transfer_id")
+  transfer   Transfer  @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  // Ponto semântico da jornada:
+  // heading_pickup | arrived_pickup | passenger_onboard |
+  // heading_destination | arrived_destination
+  stage      String
+  // Rótulo legível exibido na timeline (ex.: "Saindo para embarque")
+  label      String
+  // Preenchido quando o motorista confirma no app mobile
+  occurredAt DateTime? @map("occurred_at")
+  // 'mobile_app' para GPS real, 'manual' para edição pelo operador
+  source     String    @default("mobile_app")
+  // Coordenadas GPS no momento da confirmação
+  lat        Float?
+  lon        Float?
+  // Precisão do GPS em metros
+  accuracy   Float?
+  // JSON com evidências: { photo_url?, photo_urls?, note? }
+  evidence   Json?
+  criadoEm   DateTime  @default(now()) @map("criado_em")
+
+  @@map("transfer_checkpoints")
+}
+
+model ReservaCheckpoint {
+  id         Int                @id @default(autoincrement())
+  reservaId  Int                @map("reserva_id")
+  reserva    ReservaOperacional @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  // heading_pickup | arrived_pickup | passenger_onboard |
+  // heading_destination | arrived_destination
+  stage      String
+  label      String
+  occurredAt DateTime?          @map("occurred_at")
+  source     String             @default("mobile_app")
+  lat        Float?
+  lon        Float?
+  accuracy   Float?
+  evidence   Json?
+  criadoEm   DateTime           @default(now()) @map("criado_em")
+
+  @@map("reserva_checkpoints")
+}
+
+model CadastroItinerario {
+  id                      Int                    @id @default(autoincrement())
+  nome                    String                 @db.VarChar(150)
+  classificacao           String?                @db.VarChar(50)
+  descricao               String?
+  status                  String?                @default("ativo") @db.VarChar(20)
+  valorAdultoBrasileiro   Decimal?               @db.Decimal(10, 2) @map("valor_adulto_brasileiro")
+  valorCriancaBrasileiro  Decimal?               @db.Decimal(10, 2) @map("valor_crianca_brasileiro")
+  valorIdosoBrasileiro    Decimal?               @db.Decimal(10, 2) @map("valor_idoso_brasileiro")
+  valorAdultoEstrangeiro  Decimal?               @db.Decimal(10, 2) @map("valor_adulto_estrangeiro")
+  valorCriancaEstrangeiro Decimal?               @db.Decimal(10, 2) @map("valor_crianca_estrangeiro")
+  valorIdosoEstrangeiro   Decimal?               @db.Decimal(10, 2) @map("valor_idoso_estrangeiro")
+  criadoEm                DateTime               @default(now()) @map("criado_em")
+  reservaItens            ReservaItinerarioItem[]
+  passeioItens            PasseioItinerarioItem[]
+  passeiosPersonalizados  PasseioPersonalizadoItinerarioItem[]
+
+  @@map("cadastro_itinerarios")
+}
+
+
+// Junção: passeio privativo (ReservaOperacional) ↔ CadastroItinerario
+model ReservaItinerarioItem {
+  id            Int                @id @default(autoincrement())
+  reservaId     Int                @map("reserva_id")
+  reserva       ReservaOperacional @relation(fields: [reservaId], references: [id], onDelete: Cascade)
+  itinerarioId  Int                @map("itinerario_id")
+  itinerario    CadastroItinerario @relation(fields: [itinerarioId], references: [id], onDelete: Cascade)
+  ordem         Int                @default(0)
+  criadoEm      DateTime           @default(now()) @map("criado_em")
+
+  @@unique([reservaId, itinerarioId])
+  @@map("reserva_itinerario_itens")
+}
+
+// Junção: Passeio privativo ↔ CadastroItinerario
+model PasseioItinerarioItem {
+  id            Int                @id @default(autoincrement())
+  passeioId     Int                @map("passeio_id")
+  passeio       Passeio            @relation(fields: [passeioId], references: [id], onDelete: Cascade)
+  itinerarioId  Int                @map("itinerario_id")
+  itinerario    CadastroItinerario @relation(fields: [itinerarioId], references: [id], onDelete: Cascade)
+  ordem         Int                @default(0)
+  criadoEm      DateTime           @default(now()) @map("criado_em")
+
+  @@unique([passeioId, itinerarioId])
+  @@map("passeio_itinerario_itens")
+}
+
+// =============================================================
+// NOVO: Passeios Personalizados
+// =============================================================
+model PasseioPersonalizado {
+  id                      Int       @id @default(autoincrement())
+  nome                    String?
+  descricao               String?
+  dataHora                DateTime  @map("data_hora")
+  status                  String?   @default("Planejado")
+  observacoes             String?
+  passageiroId            Int?      @map("passageiro_id")
+  passageiro              Passageiro? @relation(fields: [passageiroId], references: [id])
+  categoriaVeiculoId      Int?      @map("categoria_veiculo_id")
+  categoriaVeiculo        CategoriaVeiculo? @relation(fields: [categoriaVeiculoId], references: [id])
+  guiaId                  Int?      @map("guia_id")
+  guia                    Guia?     @relation(fields: [guiaId], references: [id])
+  guiaValorHorarioId      Int?      @map("guia_valor_horario_id")
+  guiaValorHorario        GuiaValorHorario? @relation(fields: [guiaValorHorarioId], references: [id])
+  guiaHorarioApresentacao DateTime? @map("guia_horario_apresentacao") @db.Time
+  tarifaId                Int?      @map("tarifa_id")
+  tarifa                  Tarifa?   @relation(fields: [tarifaId], references: [id])
+  quantidadeAdultos       Int?      @default(0) @map("quantidade_adultos")
+  quantidadeCriancas      Int?      @default(0) @map("quantidade_criancas")
+  quantidadeIdosos        Int?      @default(0) @map("quantidade_idosos")
+  operadorId              Int?      @map("operador_id")
+  operador                Funcionario? @relation("PasseioPersonalizadoOperador", fields: [operadorId], references: [id])
+  formaPagamento          String?   @map("forma_pagamento")
+  modalidadePagamento     String?   @map("modalidade_pagamento")
+  dataPagamento           DateTime? @map("data_pagamento")
+  numeroParcelas          Int?      @map("numero_parcelas")
+  valorParcela            Decimal?  @db.Decimal(10, 2) @map("valor_parcela")
+  comprovantePagamento    String?   @map("comprovante_pagamento")
+  statusAprovacao         String?   @default("Pendente") @map("status_aprovacao")
+  motivoNegacao           String?   @map("motivo_negacao")
+  localEmbarque           String?   @map("local_embarque") @db.VarChar(100)
+  localDesembarque        String?   @map("local_desembarque") @db.VarChar(100)
+  observacoesEmbarque     String?   @map("observacoes_embarque")
+  itinerarios             PasseioPersonalizadoItinerarioItem[]
+  restaurantes            PasseioPersonalizadoRestauranteItem[]
+  valorAdicional          Decimal?  @default(0) @db.Decimal(10, 2) @map("valor_adicional")
+  criadoEm                DateTime  @default(now()) @map("criado_em")
+
+  @@map("passeios_personalizados")
+}
+
+model PasseioPersonalizadoItinerarioItem {
+  id                     Int                @id @default(autoincrement())
+  passeioPersonalizadoId Int                @map("passeio_personalizado_id")
+  passeioPersonalizado   PasseioPersonalizado @relation(fields: [passeioPersonalizadoId], references: [id], onDelete: Cascade)
+  itinerarioId           Int                @map("itinerario_id")
+  itinerario             CadastroItinerario @relation(fields: [itinerarioId], references: [id], onDelete: Cascade)
+  ordem                  Int                @default(0)
+  criadoEm               DateTime           @default(now()) @map("criado_em")
+
+  @@unique([passeioPersonalizadoId, itinerarioId])
+  @@map("passeio_personalizado_itinerario_itens")
+}
+
+model PasseioPersonalizadoRestauranteItem {
+  id                     Int                @id @default(autoincrement())
+  passeioPersonalizadoId Int                @map("passeio_personalizado_id")
+  passeioPersonalizado   PasseioPersonalizado @relation(fields: [passeioPersonalizadoId], references: [id], onDelete: Cascade)
+  restauranteId          Int                @map("restaurante_id")
+  restaurante            RestauranteBar     @relation(fields: [restauranteId], references: [id], onDelete: Cascade)
+  criadoEm               DateTime           @default(now()) @map("criado_em")
+
+  @@unique([passeioPersonalizadoId, restauranteId])
+  @@map("passeio_personalizado_restaurante_itens")
+}
+
+model CustoVeiculo {
+  id                 Int      @id @default(autoincrement())
+  veiculoId          Int      @map("veiculo_id")
+  veiculo            Veiculo  @relation(fields: [veiculoId], references: [id])
+
+  // 'privativo' = Itinerario | 'compartilhado' = PasseioCompartilhado
+  passeioVinculoTipo String?  @map("passeio_vinculo_tipo") @db.VarChar(20)
+  passeioVinculoId   Int?     @map("passeio_vinculo_id")
+
+  // Descrição livre quando o passeio não está no sistema
+  passeioCustom      String?  @map("passeio_custom") @db.VarChar(255)
+
+  // combustivel | pedagio | estacionamento | manutencao | motorista | seguro | lavagem | outros
+  categoria          String   @db.VarChar(30)
+
+  valor              Decimal  @db.Decimal(10, 2)
+  data               DateTime @db.Date
+  descricao          String?
+  criadoEm           DateTime @default(now()) @map("criado_em")
+
+  @@map("custos_veiculos")
+}
